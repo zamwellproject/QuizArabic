@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Bahasa Arab (ASAS 1)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter untuk UI Indonesia & Amiri + Noto Naskh Arabic untuk Teks Arab berharakat jelas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['"Noto Naskh Arabic"', 'Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pengaturan khusus tipografi Arab agar harakat tampil sempurna dan tidak terpotong */
+        .arabic-text {
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+            direction: rtl;
+            line-height: 2.1;
+            letter-spacing: 0;
+        }
+
+        /* Animasi transisi slide bergeser */
+        .slides-track {
+            display: flex;
+            transition: transform 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform;
+        }
+
+        .slide-item {
+            min-width: 100%;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        /* Custom scrollbar lembut untuk navigasi nomor soal */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Pola geometris Islami halus di background */
+        .bg-islamic-pattern {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#059669 0.65px, transparent 0.65px), radial-gradient(#d97706 0.65px, #f8fafc 0.65px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+    </style>
+</head>
+<body class="bg-islamic-pattern text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white shadow-lg border-b-2 border-amber-400 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 font-arabic text-2xl font-bold shadow-inner">
+                    ض
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">Kuis Bahasa Arab</h1>
+                    <p class="text-xs text-emerald-200 font-medium">Bank Soal ASAS 1 • 60 Soal</p>
+                </div>
+            </div>
+            
+            <div id="header-actions" class="hidden flex items-center gap-2">
+                <button onclick="openFinishModal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-semibold text-xs sm:text-sm rounded-lg shadow transition flex items-center gap-1.5">
+                    <span>Selesai</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- ==================== 1. HALAMAN AWAL (START SCREEN) ==================== -->
+        <section id="start-screen" class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border border-emerald-100 p-6 sm:p-8 transition-all">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold tracking-wide uppercase mb-3 border border-emerald-200">
+                    Latihan Soal Interaktif
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                    Kuis Interaktif Bahasa Arab (ASAS 1)
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base">
+                    Uji pemahaman kaidah Nahwu & Sharaf lengkap dengan harakat, slide soal interaktif, dan rangkuman pembahasan kesalahan.
+                </p>
+            </div>
+
+            <!-- Pilihan Bab -->
+            <div class="mb-6">
+                <label class="block text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">1</span>
+                    Pilih Materi / Bab yang Ingin Dikerjakan:
+                </label>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="chapter-list">
+                    <!-- Opsi Semua Bab -->
+                    <label class="chapter-card relative flex items-center justify-between p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 cursor-pointer transition hover:shadow-md sm:col-span-2">
+                        <input type="radio" name="chapter" value="all" class="sr-only" checked onchange="selectChapterUI(this)">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm">
+                                60
+                            </div>
+                            <div>
+                                <div class="font-bold text-emerald-950 text-sm sm:text-base">Semua Bab Lengkap (Simulasi Penuh)</div>
+                                <div class="text-xs text-emerald-700">Mencakup seluruh 6 bab materi ASAS 1</div>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 text-xs font-bold">60 Soal</span>
+                    </label>
+
+                    <!-- Bab 1 -->
+                    <label class="chapter-card relative flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-emerald-400">
+                        <input type="radio" name="chapter" value="1" class="sr-only" onchange="selectChapterUI(this)">
+                        <div class="pr-2">
+                            <div class="text-xs font-semibold text-emerald-600">Bab 1 • 10 Soal</div>
+                            <div class="font-bold text-slate-800 text-sm">Kata Tanya (Istifham)</div>
+                        </div>
+                        <div class="arabic-text text-lg font-bold text-emerald-900">أَدَوَاتُ الْاِسْتِفْهَامِ</div>
+                    </label>
+
+                    <!-- Bab 2 -->
+                    <label class="chapter-card relative flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-emerald-400">
+                        <input type="radio" name="chapter" value="2" class="sr-only" onchange="selectChapterUI(this)">
+                        <div class="pr-2">
+                            <div class="text-xs font-semibold text-emerald-600">Bab 2 • 10 Soal</div>
+                            <div class="font-bold text-slate-800 text-sm">Isim Mutsanna (Bentuk Ganda)</div>
+                        </div>
+                        <div class="arabic-text text-lg font-bold text-emerald-900">الْمُثَنَّى</div>
+                    </label>
+
+                    <!-- Bab 3 -->
+                    <label class="chapter-card relative flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-emerald-400">
+                        <input type="radio" name="chapter" value="3" class="sr-only" onchange="selectChapterUI(this)">
+                        <div class="pr-2">
+                            <div class="text-xs font-semibold text-emerald-600">Bab 3 • 10 Soal</div>
+                            <div class="font-bold text-slate-800 text-sm">Bina Fi'il Amr (Kata Perintah)</div>
+                        </div>
+                        <div class="arabic-text text-lg font-bold text-emerald-900">بِنَاءُ فِعْلِ الْأَمْرِ</div>
+                    </label>
+
+                    <!-- Bab 4 -->
+                    <label class="chapter-card relative flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-emerald-400">
+                        <input type="radio" name="chapter" value="4" class="sr-only" onchange="selectChapterUI(this)">
+                        <div class="pr-2">
+                            <div class="text-xs font-semibold text-emerald-600">Bab 4 • 10 Soal</div>
+                            <div class="font-bold text-slate-800 text-sm">Bina Fi'il Madhi (Kata Lampau)</div>
+                        </div>
+                        <div class="arabic-text text-lg font-bold text-emerald-900">بِنَاءُ الْفِعْلِ الْمَاضِي</div>
+                    </label>
+
+                    <!-- Bab 5 -->
+                    <label class="chapter-card relative flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-emerald-400">
+                        <input type="radio" name="chapter" value="5" class="sr-only" onchange="selectChapterUI(this)">
+                        <div class="pr-2">
+                            <div class="text-xs font-semibold text-emerald-600">Bab 5 • 10 Soal</div>
+                            <div class="font-bold text-slate-800 text-sm">I'rab Fi'il Mudhari'</div>
+                        </div>
+                        <div class="arabic-text text-lg font-bold text-emerald-900">إِعْرَابُ الْفِعْلِ الْمُضَارِعِ</div>
+                    </label>
+
+                    <!-- Bab 6 -->
+                    <label class="chapter-card relative flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition hover:border-emerald-400">
+                        <input type="radio" name="chapter" value="6" class="sr-only" onchange="selectChapterUI(this)">
+                        <div class="pr-2">
+                            <div class="text-xs font-semibold text-emerald-600">Bab 6 • 10 Soal</div>
+                            <div class="font-bold text-slate-800 text-sm">Isim Maushul (Kata Sambung)</div>
+                        </div>
+                        <div class="arabic-text text-lg font-bold text-emerald-900">الْاِسْمُ الْمَوْصُولُ</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Pengaturan Tambahan -->
+            <div class="mb-8 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                <label class="block text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">2</span>
+                    Pengaturan Kuis:
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Toggle Acak Soal -->
+                    <label class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-300 transition">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-800">Acak Urutan Soal</div>
+                            <div class="text-xs text-slate-500">Tampilkan soal secara acak</div>
+                        </div>
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" id="opt-shuffle" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </div>
+                    </label>
+
+                    <!-- Toggle Koreksi Langsung -->
+                    <label class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-300 transition">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-800">Koreksi Langsung</div>
+                            <div class="text-xs text-slate-500">Lihat benar/salah saat memilih</div>
+                        </div>
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" id="opt-instant" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Tombol Mulai -->
+            <button onclick="startQuiz()" class="w-full py-4 px-6 bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 hover:from-emerald-800 hover:to-emerald-800 text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg shadow-emerald-600/30 transition transform active:scale-[0.99] flex items-center justify-center gap-3">
+                <span>Mulai Kuis Sekarang</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+        </section>
+
+        <!-- ==================== 2. HALAMAN SLIDE KUIS BERGESER ==================== -->
+        <section id="quiz-screen" class="hidden flex-col">
+            <!-- Top Info & Progress -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="quiz-counter" class="px-3 py-1 rounded-lg bg-emerald-900 text-amber-300 font-bold text-xs sm:text-sm">
+                            Soal 1 dari 60
+                        </span>
+                        <span id="quiz-answered-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium text-xs">
+                            Terjawab: 0
+                        </span>
+                    </div>
+                    <div id="quiz-chapter-badge" class="arabic-text text-base sm:text-lg font-bold text-emerald-800 bg-emerald-50 px-3 py-0.5 rounded-lg border border-emerald-200">
+                        أَدَوَاتُ الْاِسْتِفْهَامِ
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mb-3">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-emerald-600 to-amber-500 h-2.5 rounded-full transition-all duration-300" style="width: 1.66%"></div>
+                </div>
+
+                <!-- Navigasi Nomor Soal (Horizontal Scrollable Pills) -->
+                <div id="question-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    <!-- Diisi secara dinamis oleh JS -->
+                </div>
+            </div>
+
+            <!-- Carousel Viewport (Slide Bergeser) -->
+            <div id="carousel-viewport" class="overflow-hidden rounded-3xl shadow-xl bg-white border border-slate-200/90 relative touch-pan-y">
+                <div id="slides-track" class="slides-track">
+                    <!-- Kartu Slide Soal dirender secara dinamis di sini -->
+                </div>
+            </div>
+
+            <!-- Petunjuk Swipe & Tombol Navigasi Bawah -->
+            <div class="mt-5 flex items-center justify-between gap-3">
+                <button id="btn-prev" onclick="prevSlide()" class="flex-1 sm:flex-none sm:w-40 py-3.5 px-4 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold rounded-2xl shadow-sm border border-slate-200 transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Sebelumnya</span>
+                </button>
+
+                <span class="hidden md:inline-block text-xs text-slate-400 font-medium">
+                    Gunakan tombol panah keyboard (← / →) atau geser kartu
+                </span>
+
+                <button id="btn-next" onclick="nextSlide()" class="flex-1 sm:flex-none sm:w-44 py-3.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2">
+                    <span>Selanjutnya</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button id="btn-finish" onclick="openFinishModal()" class="hidden flex-1 sm:flex-none sm:w-52 py-3.5 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-emerald-950 font-extrabold rounded-2xl shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2">
+                    <span>Selesai & Lihat Hasil</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 3. HALAMAN HASIL & RANGKUMAN KESALAHAN ==================== -->
+        <section id="result-screen" class="hidden flex-col gap-6">
+            <!-- Kartu Ringkasan Skor -->
+            <div class="bg-white rounded-3xl shadow-xl border border-emerald-100 overflow-hidden">
+                <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-950 text-white p-6 sm:p-8 text-center relative">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold uppercase tracking-wider mb-3">
+                        Hasil Evaluasi Kuis
+                    </span>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold mb-1">Alhamdulillah, Kuis Selesai!</h2>
+                    <p id="result-subtitle" class="text-emerald-200 text-sm">Berikut adalah capaian nilai dan evaluasi jawabanmu.</p>
+
+                    <!-- Lingkaran Skor -->
+                    <div class="my-6 flex justify-center">
+                        <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-emerald-950/60 border-4 border-amber-400 flex flex-col items-center justify-center shadow-2xl">
+                            <span id="score-percentage" class="text-3xl sm:text-4xl font-black text-amber-400">0%</span>
+                            <span class="text-xs text-emerald-200 font-medium mt-0.5">Nilai Akhir</span>
+                        </div>
+                    </div>
+
+                    <!-- Statistik 3 Kolom -->
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-lg mx-auto">
+                        <div class="bg-emerald-950/50 border border-emerald-700/60 rounded-2xl p-3">
+                            <div id="stat-correct" class="text-xl sm:text-2xl font-extrabold text-emerald-400">0</div>
+                            <div class="text-xs text-emerald-200">Benar</div>
+                        </div>
+                        <div class="bg-emerald-950/50 border border-emerald-700/60 rounded-2xl p-3">
+                            <div id="stat-wrong" class="text-xl sm:text-2xl font-extrabold text-rose-400">0</div>
+                            <div class="text-xs text-emerald-200">Salah</div>
+                        </div>
+                        <div class="bg-emerald-950/50 border border-emerald-700/60 rounded-2xl p-3">
+                            <div id="stat-unanswered" class="text-xl sm:text-2xl font-extrabold text-amber-300">0</div>
+                            <div class="text-xs text-emerald-200">Kosong</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Hasil -->
+                <div class="p-4 sm:p-6 bg-slate-50 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button id="btn-retry-wrong" onclick="retryWrongQuestions()" class="w-full sm:w-auto px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl shadow-md shadow-rose-600/20 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Ulangi Hanya Soal yang Salah</span>
+                    </button>
+
+                    <button onclick="restartCurrentQuiz()" class="w-full sm:w-auto px-5 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Ulangi Kuis Ini</span>
+                    </button>
+
+                    <button onclick="goToHome()" class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm rounded-xl border border-slate-300 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span>Menu Utama</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bagian Khusus: Rangkuman Jawaban yang Salah -->
+            <div id="mistakes-section" class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Rangkuman Jawaban yang Salah</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Pelajari kembali soal yang keliru beserta kunci jawaban benarnya</p>
+                        </div>
+                    </div>
+                    <span id="mistake-count-badge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">
+                        0 Kesalahan
+                    </span>
+                </div>
+
+                <!-- Container Daftar Kesalahan -->
+                <div id="mistakes-list" class="space-y-5">
+                    <!-- Diisi secara dinamis oleh JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-5 text-xs text-slate-500 border-t border-slate-200/70 bg-white/60 mt-auto">
+        <p>Kuis Interaktif Bahasa Arab (ASAS 1) • Siap untuk GitHub Pages</p>
+    </footer>
+
+    <!-- ==================== MODAL KONFIRMASI (PENGGANTI ALERT/CONFIRM) ==================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div id="modal-icon" class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mb-2">Konfirmasi</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin?</p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    Batal
+                </button>
+                <button id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DATABASE SOAL & LOGIKA APLIKASI ==================== -->
+    <script>
+        /**
+         * Database Lengkap 60 Soal & Kunci Jawaban ASAS 1 Bahasa Arab
+         * Sesuai persis dengan dokumen PDF yang diberikan.
+         */
+        const CHAPTERS = {
+            1: { id: 1, ar: "أَدَوَاتُ الْاِسْتِفْهَامِ", idName: "Kata Tanya (Istifham)" },
+            2: { id: 2, ar: "الْمُثَنَّى", idName: "Isim Mutsanna" },
+            3: { id: 3, ar: "بِنَاءُ فِعْلِ الْأَمْرِ", idName: "Bina Fi'il Amr" },
+            4: { id: 4, ar: "بِنَاءُ الْفِعْلِ الْمَاضِي", idName: "Bina Fi'il Madhi" },
+            5: { id: 5, ar: "إِعْرَابُ الْفِعْلِ الْمُضَارِعِ", idName: "I'rab Fi'il Mudhari'" },
+            6: { id: 6, ar: "الْاِسْمُ الْمَوْصُولُ", idName: "Isim Maushul" }
+        };
+
+        const QUIZ_DATA = [
+            // --- BAB 1: أَدَوَاتُ الْاِسْتِفْهَامِ (1 - 10) ---
+            {
+                id: 1, chapter: 1,
+                question: "أَيُّ أَدَاةِ اسْتِفْهَامٍ تُسْتَخْدَمُ لِلسُّؤَالِ عَنِ الْعَاقِلِ؟",
+                options: { "أ": "مَا", "ب": "مَنْ", "ج": "أَيْنَ", "د": "كَيْفَ" },
+                answer: "ب"
+            },
+            {
+                id: 2, chapter: 1,
+                question: "أَيُّ أَدَاةِ اسْتِفْهَامٍ تُنَاسِبُ الْجُمْلَةَ الْآتِيَةَ : (..... تَسْكُنُ؟)",
+                options: { "أ": "مَتَى", "ب": "كَمْ", "ج": "أَيْنَ", "د": "مَنْ" },
+                answer: "ج"
+            },
+            {
+                id: 3, chapter: 1,
+                question: "مَا أَدَاةُ الْاِسْتِفْهَامِ الْمُسْتَخْدَمَةُ لِلسُّؤَالِ عَنِ السَّبَبِ؟",
+                options: { "أ": "كَيْفَ", "ب": "لِمَاذَا", "ج": "مَتَى", "د": "أَيُّ" },
+                answer: "ب"
+            },
+            {
+                id: 4, chapter: 1,
+                question: "أَكْمِلِ الْجُمْلَةَ بِأَدَاةِ الْاِسْتِفْهَامِ الْمُنَاسِبَةِ : (...... طَالِبًا فِي فَصْلِكَ؟)",
+                options: { "أ": "كَمْ", "ب": "أَيْنَ", "ج": "مَنْ", "د": "مَاذَا" },
+                answer: "أ"
+            },
+            {
+                id: 5, chapter: 1,
+                question: "أَيُّ أَدَاةِ اسْتِفْهَامٍ تُسْتَخْدَمُ لِلسُّؤَالِ عَنِ الزَّمَانِ؟",
+                options: { "أ": "كَيْفَ", "ب": "مَتَى", "ج": "مَا", "د": "أَيُّ" },
+                answer: "ب"
+            },
+            {
+                id: 6, chapter: 1,
+                question: "مَا الْإِجَابَةُ الْمُنَاسِبَةُ لِلسُّؤَالِ: (كَيْفَ حَالُكَ؟)",
+                options: { "أ": "أَنَا فِي الْمَسْجِدِ", "ب": "أَنَا بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ", "ج": "عِنْدِي ثَلَاثَةُ كُتُبٍ", "د": "أُسَافِرُ غَدًا" },
+                answer: "ب"
+            },
+            {
+                id: 7, chapter: 1,
+                question: "أَيُّ أَدَاةِ اسْتِفْهَامٍ تُنَاسِبُ الْجُمْلَةَ الْآتِيَةَ : (...... تُرِيدُ مِنَ السُّوقِ؟)",
+                options: { "أ": "مَاذَا", "ب": "مَتَى", "ج": "أَيْنَ", "د": "كَمْ" },
+                answer: "أ"
+            },
+            {
+                id: 8, chapter: 1,
+                question: "مَا الْجَوَابُ الصَّحِيحُ لِلسُّؤَالِ: (هَلْ تُحِبُّ اللُّغَةَ الْعَرَبِيَّةَ؟)",
+                options: { "أ": "فِي الْمَدْرَسَةِ", "ب": "غَدًا إِنْ شَاءَ اللَّهُ", "ج": "نَعَمْ، أُحِبُّهَا", "د": "لِأَنَّهَا جَمِيلَةٌ" },
+                answer: "ج"
+            },
+            {
+                id: 9, chapter: 1,
+                question: "أَيُّ أَدَاةِ اسْتِفْهَامٍ يَتَغَيَّرُ اسْتِعْمَالُهَا بِحَسَبِ الْكَلِمَةِ الَّتِي تُضَافُ إِلَيْهَا؟",
+                options: { "أ": "مَنْ", "ب": "أَيُّ", "ج": "هَلْ", "د": "مَتَى" },
+                answer: "ب"
+            },
+            {
+                id: 10, chapter: 1,
+                question: "مَا الْفَرْقُ بَيْنَ (هَلْ) وَ(مَنْ) فِي الْاِسْتِفْهَامِ؟",
+                options: {
+                    "أ": "هَلْ لِلْمَكَانِ، وَمَنْ لِلزَّمَانِ",
+                    "ب": "هَلْ لِلْعَدَدِ، وَمَنْ لِلْحَالِ",
+                    "ج": "هَلْ لِلْجُمْلَةِ الْمُثْبَتَةِ، وَمَنْ لِلْعَاقِلِ",
+                    "د": "هَلْ لِلسَّبَبِ، وَمَنْ لِغَيْرِ الْعَاقِلِ"
+                },
+                answer: "ج"
+            },
+
+            // --- BAB 2: الْمُثَنَّى (11 - 20) ---
+            {
+                id: 11, chapter: 2,
+                question: "مَا الْمُرَادُ بِالْمُثَنَّى فِي اللُّغَةِ الْعَرَبِيَّةِ؟",
+                options: {
+                    "أ": "مَا دَلَّ عَلَى وَاحِدٍ أَوْ وَاحِدَةٍ",
+                    "ب": "مَا دَلَّ عَلَى اثْنَيْنِ أَوِ اثْنَتَيْنِ",
+                    "ج": "مَا دَلَّ عَلَى ثَلَاثَةٍ أَوْ أَكْثَرَ",
+                    "د": "مَا دَلَّ عَلَى جَمَاعَةٍ مِنَ النَّاسِ"
+                },
+                answer: "ب"
+            },
+            {
+                id: 12, chapter: 2,
+                question: "بِمَاذَا يُرْفَعُ الْمُثَنَّى؟",
+                options: { "أ": "بِالضَّمَّةِ", "ب": "بِالْفَتْحَةِ", "ج": "بِالْأَلِفِ", "د": "بِالْيَاءِ" },
+                answer: "ج"
+            },
+            {
+                id: 13, chapter: 2,
+                question: "بِمَاذَا يُنْصَبُ وَيُجَرُّ الْمُثَنَّى؟",
+                options: { "أ": "بِالْأَلِفِ", "ب": "بِالْيَاءِ", "ج": "بِالضَّمَّةِ", "د": "بِالْفَتْحَةِ" },
+                answer: "ب"
+            },
+            {
+                id: 14, chapter: 2,
+                question: "أَيُّ الْكَلِمَاتِ الْآتِيَةِ تُعَدُّ مُثَنَّى مَرْفُوعًا؟",
+                options: { "أ": "الطَّالِبَانِ", "ب": "الطَّالِبَيْنِ", "ج": "الطَّالِبُ", "د": "الطُّلَّابُ" },
+                answer: "أ"
+            },
+            {
+                id: 15, chapter: 2,
+                question: "مَا الْمُثَنَّى الْمُنَاسِبُ لِلْفَرَاغِ فِي الْجُمْلَةِ الْآتِيَةِ : (....... حَضَرَا إِلَى الْمَدْرَسَةِ.)؟",
+                options: { "أ": "الطَّالِبَيْنِ", "ب": "الطَّالِبَانِ", "ج": "الطَّالِبُ", "د": "الطُّلَّابُ" },
+                answer: "ب"
+            },
+            {
+                id: 16, chapter: 2,
+                question: "مَا الْمُثَنَّى الْمُنَاسِبُ لِلْفَرَاغِ فِي الْجُمْلَةِ الْآتِيَةِ: (فَحَصَ الطَّبِيبُ ......)؟",
+                options: { "أ": "الْمَرِيضَانِ", "ب": "الْمَرِيضَيْنِ", "ج": "الْمَرِيضُ", "د": "الْمَرِيضُونَ" },
+                answer: "ب"
+            },
+            {
+                id: 17, chapter: 2,
+                question: "أَيُّ الْجُمَلِ الْآتِيَةِ تَحْتَوِي عَلَى مُثَنَّى مَجْرُورٍ؟",
+                options: { "أ": "صَلَّى الْمُهَنْدِسَانِ", "ب": "الطَّالِبَانِ حَضَرَا", "ج": "كَتَبْتُ بِالْقَلَمَيْنِ", "د": "لِي طِفْلَانِ" },
+                answer: "ج"
+            },
+            {
+                id: 18, chapter: 2,
+                question: "مَا الْمُثَنَّى الصَّحِيحُ لِكَلِمَةِ (سَيَّارَةٌ) فِي حَالَةِ النَّصْبِ؟",
+                options: { "أ": "سَيَّارَتَانِ", "ب": "سَيَّارَتَيْنِ", "ج": "سَيَّارَاتٌ", "د": "سَيَّارَةً" },
+                answer: "ب"
+            },
+            {
+                id: 19, chapter: 2,
+                question: "فِي الْجُمْلَةِ: (حَصَلْتُ عَلَى جَائِزَتَيْنِ)، مَا إِعْرَابُ كَلِمَةِ (جَائِزَتَيْنِ)؟",
+                options: { "أ": "مُثَنَّى مَرْفُوعٌ بِالْأَلِفِ", "ب": "مُثَنَّى مَنْصُوبٌ بِالْيَاءِ", "ج": "مُثَنَّى مَجْرُورٌ بِالْيَاءِ", "د": "جَمْعُ مُؤَنَّثٍ سَالِمٌ" },
+                answer: "ج"
+            },
+            {
+                id: 20, chapter: 2,
+                question: "أَيُّ الْجُمَلِ الْآتِيَةِ صَحِيحَةٌ مِنْ حَيْثُ اسْتِعْمَالُ الْمُثَنَّى؟",
+                options: { "أ": "رَأَيْتُ الطَّالِبَانِ", "ب": "مَرَرْتُ بِالْمُدَرِّسَانِ", "ج": "أَكَلْتُ تُفَّاحَتَيْنِ", "د": "حَضَرَ الطَّالِبَيْنِ" },
+                answer: "ج"
+            },
+
+            // --- BAB 3: بِنَاءُ فِعْلِ الْأَمْرِ (21 - 30) ---
+            {
+                id: 21, chapter: 3,
+                question: "مَا حُكْمُ فِعْلِ الْأَمْرِ مِنْ حَيْثُ الْبِنَاءِ وَالْإِعْرَابِ؟",
+                options: { "أ": "مُعْرَبٌ دَائِمًا", "ب": "مَبْنِيٌّ دَائِمًا", "ج": "مَرْفُوعٌ دَائِمًا", "د": "مَنْصُوبٌ دَائِمًا" },
+                answer: "ب"
+            },
+            {
+                id: 22, chapter: 3,
+                question: "عَلَى كَمْ حَالَةٍ يُبْنَى فِعْلُ الْأَمْرِ حَسَبَ الْقَاعِدَةِ الْمَذْكُورَةِ؟",
+                options: { "أ": "حَالَتَيْنِ", "ب": "ثَلَاثِ حَالَاتٍ", "ج": "أَرْبَعِ حَالَاتٍ", "د": "خَمْسِ حَالَاتٍ" },
+                answer: "ج"
+            },
+            {
+                id: 23, chapter: 3,
+                question: "أَيُّ الْأَفْعَالِ الْآتِيَةِ هُوَ فِعْلُ أَمْرٍ لِلْمُفْرَدِ الْمُذَكَّرِ؟",
+                options: { "أ": "اُنْظُرِي", "ب": "اُنْظُرَا", "ج": "اُنْظُرُوا", "د": "اُنْظُرْ" },
+                answer: "د"
+            },
+            {
+                id: 24, chapter: 3,
+                question: "مَا صِيغَةُ فِعْلِ الْأَمْرِ الْمُنَاسِبَةُ لِلْمُفْرَدَةِ الْمُؤَنَّثَةِ مِنَ الْفِعْلِ (اِرْكَبْ)؟",
+                options: { "أ": "اِرْكَبْ", "ب": "اِرْكَبِي", "ج": "اِرْكَبَا", "د": "اِرْكَبُوا" },
+                answer: "ب"
+            },
+            {
+                id: 25, chapter: 3,
+                question: "أَيُّ الْأَفْعَالِ الْآتِيَةِ يُسْتَخْدَمُ لِلْمُثَنَّى الْمُذَكَّرِ وَالْمُؤَنَّثِ؟",
+                options: { "أ": "تَفَضَّلْ", "ب": "تَفَضَّلِي", "ج": "تَفَضَّلَا", "د": "تَفَضَّلُوا" },
+                answer: "ج"
+            },
+            {
+                id: 26, chapter: 3,
+                question: "مَا صِيغَةُ فِعْلِ الْأَمْرِ الْمُنَاسِبَةُ لِجَمَاعَةِ الذُّكُورِ مِنَ الْفِعْلِ (اُنْظُرْ)؟",
+                options: { "أ": "اُنْظُرْنَ", "ب": "اُنْظُرِي", "ج": "اُنْظُرَا", "د": "اُنْظُرُوا" },
+                answer: "د"
+            },
+            {
+                id: 27, chapter: 3,
+                question: "أَيُّ الْأَفْعَالِ الْآتِيَةِ يُسْتَخْدَمُ لِجَمَاعَةِ الْإِنَاثِ؟",
+                options: { "أ": "اِرْكَبُوا", "ب": "اِرْكَبْنَ", "ج": "اِرْكَبَا", "د": "اِرْكَبِي" },
+                answer: "ب"
+            },
+            {
+                id: 28, chapter: 3,
+                question: "أَكْمِلِ الْجُمْلَةَ بِفِعْلِ الْأَمْرِ الصَّحِيحِ: (يَا طَالِبَتَانِ ...... الْكِتَابَ!)",
+                options: { "أ": "اِقْرَأْ", "ب": "اِقْرَئِي", "ج": "اِقْرَآ", "د": "اِقْرَؤُوا" },
+                answer: "ج"
+            },
+            {
+                id: 29, chapter: 3,
+                question: "مَا عَلَامَةُ بِنَاءِ فِعْلِ الْأَمْرِ فِي الْفِعْلِ (اُنْظُرُوا)؟",
+                options: { "أ": "السُّكُونُ", "ب": "الْفَتْحُ", "ج": "حَذْفُ حَرْفِ الْعِلَّةِ", "د": "حَذْفُ النُّونِ" },
+                answer: "د"
+            },
+            {
+                id: 30, chapter: 3,
+                question: "أَيُّ الْمَجْمُوعَاتِ الْآتِيَةِ تَحْتَوِي عَلَى أَفْعَالِ أَمْرٍ صَحِيحَةٍ لِجَمِيعِ الْمُخَاطَبِينَ؟",
+                options: {
+                    "أ": "اِرْكَبْ - اِرْكَبِي - اِرْكَبَا - اِرْكَبُوا - اِرْكَبْنَ",
+                    "ب": "اِرْكَبْ - اِرْكَبَا - اِرْكَبِي - اِرْكَبْنَ - اِرْكَبُوا",
+                    "ج": "اِرْكَبْ - اِرْكَبِي - اِرْكَبُوا - اِرْكَبْنَ - اِرْكَبَا",
+                    "د": "الْإِجَابَاتُ كُلُّهَا صَحِيحَةٌ"
+                },
+                answer: "د"
+            },
+
+            // --- BAB 4: بِنَاءُ الْفِعْلِ الْمَاضِي (31 - 40) ---
+            {
+                id: 31, chapter: 4,
+                question: "عَلَى مَاذَا يُبْنَى الْفِعْلُ الْمَاضِي إِذَا اتَّصَلَتْ بِهِ وَاوُ الْجَمَاعَةِ؟",
+                options: { "أ": "عَلَى الْفَتْحِ", "ب": "عَلَى السُّكُونِ", "ج": "عَلَى الضَّمِّ", "د": "عَلَى الْكَسْرِ" },
+                answer: "ج"
+            },
+            {
+                id: 32, chapter: 4,
+                question: "مَتَى يُبْنَى الْفِعْلُ الْمَاضِي عَلَى السُّكُونِ؟",
+                options: {
+                    "أ": "إِذَا اتَّصَلَتْ بِهِ وَاوُ الْجَمَاعَةِ",
+                    "ب": "إِذَا اتَّصَلَتْ بِهِ تَاءُ الْفَاعِلِ أَوْ نَا الْفَاعِلِينَ أَوْ نُونُ النِّسْوَةِ",
+                    "ج": "إِذَا لَمْ يَتَّصِلْ بِهِ شَيْءٌ",
+                    "د": "إِذَا اتَّصَلَتْ بِهِ أَلِفُ الْاِثْنَيْنِ"
+                },
+                answer: "ب"
+            },
+            {
+                id: 33, chapter: 4,
+                question: "أَيُّ الْأَفْعَالِ الْآتِيَةِ مَبْنِيٌّ عَلَى الضَّمِّ؟",
+                options: { "أ": "جَلَسْتُ", "ب": "كَتَبَ", "ج": "نَجَحُوا", "د": "قَرَأْتُ" },
+                answer: "ج"
+            },
+            {
+                id: 34, chapter: 4,
+                question: "مَا عَلَامَةُ بِنَاءِ الْفِعْلِ الْمَاضِي فِي الْجُمْلَةِ الْآتِيَةِ: (الطُّلَّابُ حَصَلُوا عَلَى جَوَائِزَ)؟",
+                options: { "أ": "الْفَتْحُ", "ب": "الضَّمُّ", "ج": "السُّكُونُ", "د": "الْكَسْرُ" },
+                answer: "ب"
+            },
+            {
+                id: 35, chapter: 4,
+                question: "أَيُّ الْجُمَلِ الْآتِيَةِ تَحْتَوِي عَلَى فِعْلٍ مَاضٍ مَبْنِيٍّ عَلَى السُّكُونِ؟",
+                options: { "أ": "صَنَعُوا الْمَرَاكِبَ", "ب": "فَازُوا فِي الْمُسَابَقَةِ", "ج": "كَتَبْتُ الدَّرْسَ", "د": "صَنَعَ الْإِنْسَانُ الْمُرَكَّبَاتِ" },
+                answer: "ج"
+            },
+            {
+                id: 36, chapter: 4,
+                question: "مَا عَلَامَةُ بِنَاءِ الْفِعْلِ الْمَاضِي فِي الْجُمْلَةِ: (الْبَنَاتُ شَكَرْنَ اللَّهَ)؟",
+                options: { "أ": "الضَّمُّ", "ب": "الْفَتْحُ", "ج": "السُّكُونُ", "د": "الْكَسْرُ" },
+                answer: "ج"
+            },
+            {
+                id: 37, chapter: 4,
+                question: "أَكْمِلِ الْجُمْلَةَ بِالْفِعْلِ الْمَاضِي الْمُنَاسِبِ: (الطُّلَّابُ ...... فِي الْاِمْتِحَانِ)",
+                options: { "أ": "نَجَحَ", "ب": "نَجَحْتُ", "ج": "نَجَحُوا", "د": "نَجَحْنَ" },
+                answer: "ج"
+            },
+            {
+                id: 38, chapter: 4,
+                question: "أَيُّ الْأَفْعَالِ الْآتِيَةِ مَبْنِيٌّ عَلَى الْفَتْحِ؟",
+                options: { "أ": "جَلَسْتُ", "ب": "حَضَرْنَ", "ج": "حَضَرُوا", "د": "أَخَذَتْ" },
+                answer: "د"
+            },
+            {
+                id: 39, chapter: 4,
+                question: "فِي الْجُمْلَةِ : (دَرَسْنَا الْوَسَائِلَ الْحَدِيثَةَ)، مَا سَبَبُ بِنَاءِ الْفِعْلِ الْمَاضِي عَلَى السُّكُونِ؟",
+                options: {
+                    "أ": "لِاِتِّصَالِهِ بِوَاوِ الْجَمَاعَةِ",
+                    "ب": "لِاِتِّصَالِهِ بِنَا الْفَاعِلِينَ",
+                    "ج": "لِعَدَمِ اتِّصَالِهِ بِشَيْءٍ",
+                    "د": "لِاِتِّصَالِهِ بِأَلِفِ الْاِثْنَيْنِ"
+                },
+                answer: "ب"
+            },
+            {
+                id: 40, chapter: 4,
+                question: "أَيُّ الْمَجْمُوعَاتِ الْآتِيَةِ تَحْتَوِي عَلَى الْأَفْعَالِ الْمَاضِيَةِ الْمَبْنِيَّةِ عَلَى الضَّمِّ وَالسُّكُونِ وَالْفَتْحِ بِالتَّرْتِيبِ؟",
+                options: {
+                    "أ": "كَتَبْتُ - نَجَحُوا - صَنَعَ",
+                    "ب": "نَجَحُوا - جَلَسْتُ - صَنَعَ",
+                    "ج": "صَنَعَ - كَتَبْتُ - نَجَحُوا",
+                    "د": "جَلَسْتُ - صَنَعَ - نَجَحُوا"
+                },
+                answer: "ب"
+            },
+
+            // --- BAB 5: إِعْرَابُ الْفِعْلِ الْمُضَارِعِ (41 - 50) ---
+            {
+                id: 41, chapter: 5,
+                question: "مَتَى يُرْفَعُ الْفِعْلُ الْمُضَارِعُ؟",
+                options: {
+                    "أ": "إِذَا سُبِقَ بِأَدَاةِ نَصْبٍ",
+                    "ب": "إِذَا سُبِقَ بِأَدَاةِ جَزْمٍ",
+                    "ج": "إِذَا لَمْ يُسْبَقْ بِأَدَاةِ نَصْبٍ أَوْ جَزْمٍ",
+                    "د": "إِذَا سُبِقَ بِحَرْفِ جَرٍّ"
+                },
+                answer: "ج"
+            },
+            {
+                id: 42, chapter: 5,
+                question: "أَيُّ الْأَدَوَاتِ الْآتِيَةِ مِنْ أَدَوَاتِ النَّصْبِ؟",
+                options: { "أ": "لَمْ", "ب": "لَنْ", "ج": "لَا النَّاهِيَةُ", "د": "لَا النَّافِيَةُ" },
+                answer: "ب"
+            },
+            {
+                id: 43, chapter: 5,
+                question: "مَا إِعْرَابُ الْفِعْلِ الْمُضَارِعِ فِي الْجُمْلَةِ: (لَنْ أُهْمِلَ دَرْسِي)؟",
+                options: { "أ": "مَرْفُوعٌ", "ب": "مَنْصُوبٌ", "ج": "مَجْزُومٌ", "د": "مَبْنِيٌّ" },
+                answer: "ب"
+            },
+            {
+                id: 44, chapter: 5,
+                question: "أَيُّ الْجُمَلِ الْآتِيَةِ تَحْتَوِي عَلَى فِعْلٍ مُضَارِعٍ مَجْزُومٍ؟",
+                options: {
+                    "أ": "يَقْرَأُ مُحَمَّدٌ الْقُرْآنَ",
+                    "ب": "أُرِيدُ أَنْ أَتَعَلَّمَ الْعَرَبِيَّةَ",
+                    "ج": "لَمْ أَعْمَلْ حَتَّى الْآنَ",
+                    "د": "تَشْرَبُ الْبِنْتُ الْحَلِيبَ"
+                },
+                answer: "ج"
+            },
+            {
+                id: 45, chapter: 5,
+                question: "أَكْمِلِ الْجُمْلَةَ بِالْفِعْلِ الْمُضَارِعِ الْمُنَاسِبِ: (لَنْ ...... مُحَمَّدٌ غَدًا)",
+                options: { "أ": "يُسَافِرُ", "ب": "يُسَافِرَ", "ج": "يُسَافِرْ", "د": "سَافَرَ" },
+                answer: "ب"
+            },
+            {
+                id: 46, chapter: 5,
+                question: "مَا أَدَاةُ الْجَزْمِ فِي الْجُمْلَةِ: (لَمْ أَذْهَبْ إِلَى الْمَدْرَسَةِ)؟",
+                options: { "أ": "أَنْ", "ب": "حَتَّى", "ج": "لَمْ", "د": "لَنْ" },
+                answer: "ج"
+            },
+            {
+                id: 47, chapter: 5,
+                question: "أَيُّ الْأَفْعَالِ الْمُضَارِعَةِ الْآتِيَةِ مَرْفُوعٌ؟",
+                options: { "أ": "لَنْ يَكْتُبَ", "ب": "لَمْ يَكْتُبْ", "ج": "يَكْتُبُ الطَّالِبُ الدَّرْسَ", "د": "لَا تُهْمِلْ وَاجِبَكَ" },
+                answer: "ج"
+            },
+            {
+                id: 48, chapter: 5,
+                question: "مَا الْفِعْلُ الْمُضَارِعُ الْمُنَاسِبُ لِلْجُمْلَةِ الْآتِيَةِ : (لَا ...... فِي الطَّرِيقِ يَا وَلَدُ!)؟",
+                options: { "أ": "تَلْعَبُ", "ب": "تَلْعَبَ", "ج": "تَلْعَبْ", "د": "لَعِبَ" },
+                answer: "ج"
+            },
+            {
+                id: 49, chapter: 5,
+                question: "فِي الْجُمْلَةِ : (أُرِيدُ أَنْ أَتَعَلَّمَ اللُّغَةَ الْعَرَبِيَّةَ)، لِمَاذَا نُصِبَ الْفِعْلُ (أَتَعَلَّمَ)؟",
+                options: {
+                    "أ": "لِأَنَّهُ سُبِقَ بِأَدَاةِ جَزْمٍ",
+                    "ب": "لِأَنَّهُ سُبِقَ بِأَدَاةِ نَصْبٍ",
+                    "ج": "لِأَنَّهُ لَمْ يُسْبَقْ بِأَدَاةٍ",
+                    "د": "لِأَنَّهُ سُبِقَ بِحَرْفِ جَرٍّ"
+                },
+                answer: "ب"
+            },
+            {
+                id: 50, chapter: 5,
+                question: "أَيُّ الْمَجْمُوعَاتِ الْآتِيَةِ تَحْتَوِي عَلَى فِعْلٍ مُضَارِعٍ مَرْفُوعٍ، ثُمَّ مَنْصُوبٍ، ثُمَّ مَجْزُومٍ بِالتَّرْتِيبِ؟",
+                options: {
+                    "أ": "يَكْتُبُ - لَنْ يَكْتُبَ - لَمْ يَكْتُبْ",
+                    "ب": "لَنْ يَكْتُبَ - يَكْتُبُ - لَمْ يَكْتُبْ",
+                    "ج": "لَمْ يَكْتُبْ - لَنْ يَكْتُبَ - يَكْتُبُ",
+                    "د": "يَكْتُبُ - لَمْ يَكْتُبْ - لَنْ يَكْتُبَ"
+                },
+                answer: "أ"
+            },
+
+            // --- BAB 6: الْاِسْمُ الْمَوْصُولُ (51 - 60) ---
+            {
+                id: 51, chapter: 6,
+                question: "مَا الْاِسْمُ الْمَوْصُولُ الَّذِي يُسْتَخْدَمُ لِلْمُفْرَدِ الْمُذَكَّرِ؟",
+                options: { "أ": "الَّتِي", "ب": "الَّذِي", "ج": "الَّذِينَ", "د": "اللَّاتِي" },
+                answer: "ب"
+            },
+            {
+                id: 52, chapter: 6,
+                question: "أَيُّ الْأَسْمَاءِ الْمَوْصُولَةِ يُسْتَخْدَمُ لِلْمُفْرَدَةِ الْمُؤَنَّثَةِ؟",
+                options: { "أ": "الَّذِي", "ب": "اللَّذَانِ", "ج": "الَّتِي", "د": "الَّذِينَ" },
+                answer: "ج"
+            },
+            {
+                id: 53, chapter: 6,
+                question: "أَكْمِلِ الْجُمْلَةَ بِالْاِسْمِ الْمَوْصُولِ الْمُنَاسِبِ : (جَاءَ الطَّالِبَانِ ..... فَازَا فِي الْمُسَابَقَةِ)",
+                options: { "أ": "الَّذِي", "ب": "اللَّذَانِ", "ج": "الَّتِي", "د": "الَّذِينَ" },
+                answer: "ب"
+            },
+            {
+                id: 54, chapter: 6,
+                question: "مَا الْاِسْمُ الْمَوْصُولُ الْمُنَاسِبُ لِلْجُمْلَةِ الْآتِيَةِ : (أُحِبُّ الطَّالِبَاتِ ...... يَجْتَهِدْنَ فِي الدَّرَاسَةِ)؟",
+                options: { "أ": "الَّذِي", "ب": "اللَّذَانِ", "ج": "اللَّاتِي", "د": "الَّتِي" },
+                answer: "ج"
+            },
+            {
+                id: 55, chapter: 6,
+                question: "أَيُّ الْأَسْمَاءِ الْمَوْصُولَةِ يُسْتَخْدَمُ لِجَمَاعَةِ الذُّكُورِ؟",
+                options: { "أ": "الَّذِينَ", "ب": "اللَّاتِي", "ج": "الَّتِي", "د": "اللَّتَانِ" },
+                answer: "أ"
+            },
+            {
+                id: 56, chapter: 6,
+                question: "فِي الْجُمْلَةِ: (هَاتَانِ هُمَا الطَّالِبَتَانِ اللَّتَانِ فَازَتَا بِالْجَائِزَةِ)، لِمَاذَا اسْتُخْدِمَتْ (اللَّتَانِ)؟",
+                options: {
+                    "أ": "لِأَنَّهَا لِلْمُفْرَدَةِ الْمُؤَنَّثَةِ",
+                    "ب": "لِأَنَّهَا لِلْمُثَنَّى الْمُؤَنَّثِ",
+                    "ج": "لِأَنَّهَا لِلْمُثَنَّى الْمُذَكَّرِ",
+                    "د": "لِأَنَّهَا لِجَمَاعَةِ الْإِنَاثِ"
+                },
+                answer: "ب"
+            },
+            {
+                id: 57, chapter: 6,
+                question: "أَكْمِلِ الْجُمْلَةَ بِالْاِسْمِ الْمَوْصُولِ الصَّحِيحِ: (الْكُتُبُ ...... قَرَأْتُهَا مُفِيدَةٌ)",
+                options: { "أ": "الَّذِي", "ب": "الَّتِي", "ج": "الَّذِينَ", "د": "اللَّذَانِ" },
+                answer: "ب"
+            },
+            {
+                id: 58, chapter: 6,
+                question: "أَيُّ الْجُمَلِ الْآتِيَةِ تَحْتَوِي عَلَى اسْمٍ مَوْصُولٍ لِلْمُفْرَدِ الْمُذَكَّرِ؟",
+                options: {
+                    "أ": "جَاءَتِ الْبِنْتُ الَّتِي نَجَحَتْ",
+                    "ب": "حَضَرَ الطَّالِبَانِ اللَّذَانِ سَافَرَا",
+                    "ج": "هَذَا هُوَ الْمُعَلِّمُ الَّذِي عَلَّمَنِي",
+                    "د": "حَضَرَ الطُّلَّابُ الَّذِينَ اجْتَهَدُوا"
+                },
+                answer: "ج"
+            },
+            {
+                id: 59, chapter: 6,
+                question: "مَا الْاِسْمُ الْمَوْصُولُ الَّذِي يُسْتَخْدَمُ لِلْمُثَنَّى الْمُؤَنَّثِ؟",
+                options: { "أ": "اللَّذَانِ", "ب": "اللَّتَانِ", "ج": "الَّذِينَ", "د": "اللَّاتِي" },
+                answer: "ب"
+            },
+            {
+                id: 60, chapter: 6,
+                question: "أَيُّ الْمَجْمُوعَاتِ الْآتِيَةِ مُرَتَّبَةٌ تَرْتِيبًا صَحِيحًا حَسَبَ الْمُفْرَدِ الْمُذَكَّرِ، وَالْمُفْرَدَةِ الْمُؤَنَّثَةِ، وَالْمُثَنَّى الْمُذَكَّرِ، وَجَمَاعَةِ الذُّكُورِ؟",
+                options: {
+                    "أ": "الَّذِي – الَّتِي – اللَّذَانِ – الَّذِينَ",
+                    "ب": "الَّتِي - الَّذِي – الَّذِينَ - اللَّذَانِ",
+                    "ج": "اللَّذَانِ – الَّذِينَ – الَّتِي – الَّذِي",
+                    "د": "الَّذِينَ - اللَّتَانِ – الَّذِي - الَّتِي"
+                },
+                answer: "أ"
+            }
+        ];
+
+        // ==================== STATE APLIKASI ====================
+        let state = {
+            selectedChapter: 'all',
+            shuffleQuestions: false,
+            instantFeedback: true,
+            activeQuestions: [],
+            userAnswers: {}, // { questionId: 'أ' | 'ب' | 'ج' | 'د' }
+            currentIndex: 0,
+            isQuizActive: false,
+            wrongQuestionIds: []
+        };
+
+        // ==================== FUNGSI UI HALAMAN AWAL ====================
+        function selectChapterUI(radio) {
+            document.querySelectorAll('.chapter-card').forEach(card => {
+                card.classList.remove('border-emerald-600', 'bg-emerald-50/70');
+                card.classList.add('border-slate-200', 'bg-white');
+            });
+            const parent = radio.closest('.chapter-card');
+            parent.classList.remove('border-slate-200', 'bg-white');
+            parent.classList.add('border-emerald-600', 'bg-emerald-50/70');
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ==================== MULAI & INISIALISASI KUIS ====================
+        function startQuiz(customQuestionList = null) {
+            if (customQuestionList) {
+                state.activeQuestions = customQuestionList;
+            } else {
+                const chapterRadio = document.querySelector('input[name="chapter"]:checked');
+                state.selectedChapter = chapterRadio ? chapterRadio.value : 'all';
+                state.shuffleQuestions = document.getElementById('opt-shuffle').checked;
+                state.instantFeedback = document.getElementById('opt-instant').checked;
+
+                let filtered = state.selectedChapter === 'all'
+                    ? [...QUIZ_DATA]
+                    : QUIZ_DATA.filter(q => q.chapter === parseInt(state.selectedChapter));
+
+                if (state.shuffleQuestions) {
+                    filtered = shuffleArray(filtered);
+                }
+                state.activeQuestions = filtered;
+            }
+
+            state.userAnswers = {};
+            state.currentIndex = 0;
+            state.isQuizActive = true;
+
+            // Tampilkan layar kuis
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.add('flex');
+            document.getElementById('header-actions').classList.remove('hidden');
+
+            renderQuizSlides();
+            renderQuestionPills();
+            updateSlidePosition();
+        }
+
+        // ==================== RENDER SLIDE & PILIHAN JAWABAN ====================
+        function renderQuizSlides() {
+            const track = document.getElementById('slides-track');
+            track.innerHTML = '';
+
+            state.activeQuestions.forEach((q, idx) => {
+                const chapterInfo = CHAPTERS[q.chapter];
+                const slide = document.createElement('div');
+                slide.className = 'slide-item p-5 sm:p-8 flex flex-col justify-between';
+                slide.id = `slide-${idx}`;
+
+                // Buat tombol pilihan أ، ب، ج، د
+                const optionKeys = ['أ', 'ب', 'ج', 'د'];
+                const optionsHTML = optionKeys.map(key => {
+                    return `
+                        <button 
+                            type="button"
+                            id="opt-btn-${q.id}-${key}"
+                            onclick="handleSelectOption(${q.id}, '${key}', ${idx})"
+                            dir="rtl"
+                            class="option-btn w-full text-right p-4 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition-all flex items-center gap-3.5 group"
+                        >
+                            <span id="opt-badge-${q.id}-${key}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 group-hover:bg-emerald-100 text-slate-700 group-hover:text-emerald-800 font-arabic font-bold text-lg sm:text-xl flex items-center justify-center shrink-0 transition">
+                                ${key}
+                            </span>
+                            <span class="arabic-text text-xl sm:text-2xl text-slate-800 font-medium flex-grow">
+                                ${q.options[key]}
+                            </span>
+                            <span id="opt-icon-${q.id}-${key}" class="shrink-0"></span>
+                        </button>
+                    `;
+                }).join('');
+
+                slide.innerHTML = `
+                    <div>
+                        <!-- Nomor Asli & Info Bab -->
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-4 pb-3 border-b border-slate-100">
+                            <span>Bank Soal #${q.id} • ${chapterInfo.idName}</span>
+                            <span class="font-semibold text-emerald-700">Pilih satu jawaban</span>
+                        </div>
+
+                        <!-- Teks Pertanyaan Arab -->
+                        <div class="bg-gradient-to-br from-emerald-50/80 to-amber-50/40 border border-emerald-100/80 rounded-2xl p-5 sm:p-6 mb-6 shadow-inner">
+                            <p class="arabic-text text-2xl sm:text-3xl font-bold text-slate-900 text-right leading-loose">
+                                ${q.question}
+                            </p>
+                        </div>
+
+                        <!-- Daftar Pilihan Ganda -->
+                        <div class="space-y-3" id="options-container-${q.id}">
+                            ${optionsHTML}
+                        </div>
+                    </div>
+
+                    <!-- Feedback Koreksi Langsung (jika diaktifkan) -->
+                    <div id="feedback-box-${q.id}" class="hidden mt-5 p-4 rounded-2xl border text-sm font-medium flex items-center justify-between">
+                    </div>
+                `;
+
+                track.appendChild(slide);
+            });
+        }
+
+        function handleSelectOption(questionId, selectedKey, slideIdx) {
+            const question = state.activeQuestions[slideIdx];
+            
+            // Jika koreksi langsung aktif dan sudah pernah dijawab, kunci pilihan agar tidak bisa curang
+            if (state.instantFeedback && state.userAnswers[questionId]) {
+                return;
+            }
+
+            state.userAnswers[questionId] = selectedKey;
+            updateOptionVisuals(question, selectedKey);
+            updateQuestionPills();
+            updateHeaderStats();
+        }
+
+        function updateOptionVisuals(question, selectedKey) {
+            const optionKeys = ['أ', 'ب', 'ج', 'د'];
+            const isCorrect = selectedKey === question.answer;
+
+            optionKeys.forEach(key => {
+                const btn = document.getElementById(`opt-btn-${question.id}-${key}`);
+                const badge = document.getElementById(`opt-badge-${question.id}-${key}`);
+                const icon = document.getElementById(`opt-icon-${question.id}-${key}`);
+
+                // Reset kelas
+                btn.className = "option-btn w-full text-right p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5";
+                badge.className = "w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-arabic font-bold text-lg sm:text-xl flex items-center justify-center shrink-0 transition";
+                icon.innerHTML = '';
+
+                if (state.instantFeedback) {
+                    // Mode Koreksi Langsung
+                    if (key === question.answer) {
+                        // Tandai jawaban yang benar dengan Hijau
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'shadow-sm');
+                        badge.classList.add('bg-emerald-600', 'text-white');
+                        icon.innerHTML = `<svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+                    } else if (key === selectedKey && !isCorrect) {
+                        // Tandai pilihan pengguna yang salah dengan Merah
+                        btn.classList.add('border-rose-500', 'bg-rose-50');
+                        badge.classList.add('bg-rose-600', 'text-white');
+                        icon.innerHTML = `<svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                    } else {
+                        btn.classList.add('border-slate-200', 'bg-white', 'opacity-60');
+                        badge.classList.add('bg-slate-100', 'text-slate-500');
+                    }
+                } else {
+                    // Mode Koreksi di Akhir
+                    if (key === selectedKey) {
+                        btn.classList.add('border-emerald-600', 'bg-emerald-50/80', 'shadow-sm');
+                        badge.classList.add('bg-emerald-600', 'text-white');
+                        icon.innerHTML = `<span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>`;
+                    } else {
+                        btn.classList.add('border-slate-200', 'bg-white', 'hover:border-emerald-400');
+                        badge.classList.add('bg-slate-100', 'text-slate-700');
+                    }
+                }
+            });
+
+            // Tampilkan kotak pesan feedback jika mode koreksi langsung aktif
+            if (state.instantFeedback) {
+                const fbBox = document.getElementById(`feedback-box-${question.id}`);
+                fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+                
+                if (isCorrect) {
+                    fbBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                    fbBox.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">✨ Mumtaz! Jawabanmu Benar.</span>
+                        </div>
+                    `;
+                } else {
+                    fbBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                    fbBox.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between w-full gap-2">
+                            <span>❌ Kurang tepat. Kunci jawaban:</span>
+                            <span class="arabic-text font-bold text-lg bg-white px-3 py-0.5 rounded-lg border border-rose-200 text-emerald-800">
+                                ${question.answer}. ${question.options[question.answer]}
+                            </span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // ==================== NAVIGASI SLIDE BERGESER ====================
+        function updateSlidePosition() {
+            const track = document.getElementById('slides-track');
+            track.style.transform = `translateX(-${state.currentIndex * 100}%)`;
+
+            const total = state.activeQuestions.length;
+            const currentQ = state.activeQuestions[state.currentIndex];
+            const chapterInfo = CHAPTERS[currentQ.chapter];
+
+            // Update teks indikator
+            document.getElementById('quiz-counter').textContent = `Soal ${state.currentIndex + 1} dari ${total}`;
+            document.getElementById('quiz-chapter-badge').textContent = chapterInfo.ar;
+
+            // Update progress bar
+            const percent = ((state.currentIndex + 1) / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${percent}%`;
+
+            // Update tombol Sebelumnya / Selanjutnya / Selesai
+            document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+            
+            const btnNext = document.getElementById('btn-next');
+            const btnFinish = document.getElementById('btn-finish');
+
+            if (state.currentIndex === total - 1) {
+                btnNext.classList.add('hidden');
+                btnFinish.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnFinish.classList.add('hidden');
+            }
+
+            updateHeaderStats();
+            updateQuestionPills();
+        }
+
+        function updateHeaderStats() {
+            const answeredCount = Object.keys(state.userAnswers).length;
+            document.getElementById('quiz-answered-badge').textContent = `Terjawab: ${answeredCount}/${state.activeQuestions.length}`;
+        }
+
+        function renderQuestionPills() {
+            const container = document.getElementById('question-pills');
+            container.innerHTML = '';
+
+            state.activeQuestions.forEach((q, idx) => {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.textContent = idx + 1;
+                pill.onclick = () => goToSlide(idx);
+
+                const userAns = state.userAnswers[q.id];
+                let baseClass = "w-8 h-8 rounded-lg text-xs font-bold shrink-0 transition flex items-center justify-center border ";
+
+                if (idx === state.currentIndex) {
+                    baseClass += "ring-2 ring-amber-400 border-emerald-700 bg-emerald-800 text-white scale-105";
+                } else if (userAns) {
+                    if (state.instantFeedback) {
+                        if (userAns === q.answer) {
+                            baseClass += "bg-emerald-100 border-emerald-400 text-emerald-800";
+                        } else {
+                            baseClass += "bg-rose-100 border-rose-400 text-rose-800";
+                        }
+                    } else {
+                        baseClass += "bg-emerald-600 border-emerald-600 text-white";
+                    }
+                } else {
+                    baseClass += "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100";
+                }
+
+                pill.className = baseClass;
+                container.appendChild(pill);
+            });
+
+            // Auto-scroll pill aktif agar selalu terlihat
+            const activePill = container.children[state.currentIndex];
+            if (activePill) {
+                activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function nextSlide() {
+            if (state.currentIndex < state.activeQuestions.length - 1) {
+                state.currentIndex++;
+                updateSlidePosition();
+            }
+        }
+
+        function prevSlide() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                updateSlidePosition();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < state.activeQuestions.length) {
+                state.currentIndex = index;
+                updateSlidePosition();
+            }
+        }
+
+        // Dukungan Touch Swipe untuk perangkat layar sentuh (HP/Tablet)
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const viewport = document.getElementById('carousel-viewport');
+
+        viewport.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipeGesture();
+        }, { passive: true });
+
+        function handleSwipeGesture() {
+            const threshold = 50;
+            if (touchStartX - touchEndX > threshold) {
+                // Geser ke kiri -> Slide berikutnya
+                nextSlide();
+            } else if (touchEndX - touchStartX > threshold) {
+                // Geser ke kanan -> Slide sebelumnya
+                prevSlide();
+            }
+        }
+
+        // Dukungan Keyboard Arrow Keys
+        document.addEventListener('keydown', (e) => {
+            if (!state.isQuizActive) return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // ==================== MODAL KONFIRMASI ====================
+        function showModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openFinishModal() {
+            const total = state.activeQuestions.length;
+            const answered = Object.keys(state.userAnswers).length;
+            const unanswered = total - answered;
+
+            const msg = unanswered > 0
+                ? `Kamu baru menjawab ${answered} dari ${total} soal (masih ada ${unanswered} soal kosong). Yakin ingin menyelesaikan kuis dan melihat hasilnya sekarang?`
+                : `Semua ${total} soal telah terjawab! Selesaikan kuis sekarang untuk melihat nilai dan rangkuman hasil?`;
+
+            showModal("Selesaikan Kuis?", msg, finishQuiz);
+        }
+
+        function confirmReturnHome() {
+            if (!state.isQuizActive) {
+                goToHome();
+                return;
+            }
+            showModal(
+                "Kembali ke Menu Utama?",
+                "Progres pengerjaan kuis saat ini akan hilang jika kamu kembali ke halaman awal. Lanjutkan?",
+                goToHome
+            );
+        }
+
+        // ==================== SELESAI KUIS & RANGKUMAN KESALAHAN ====================
+        function finishQuiz() {
+            state.isQuizActive = false;
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let unansweredCount = 0;
+            const mistakes = [];
+
+            state.activeQuestions.forEach((q, idx) => {
+                const userAns = state.userAnswers[q.id];
+                if (!userAns) {
+                    unansweredCount++;
+                    mistakes.push({ question: q, userAnswer: null, slideNumber: idx + 1 });
+                } else if (userAns === q.answer) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                    mistakes.push({ question: q, userAnswer: userAns, slideNumber: idx + 1 });
+                }
+            });
+
+            state.wrongQuestionIds = mistakes.map(m => m.question.id);
+
+            const total = state.activeQuestions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+
+            // Sembunyikan layar kuis, tampilkan layar hasil
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            document.getElementById('header-actions').classList.add('hidden');
+            
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('flex');
+
+            // Update statistik skor
+            document.getElementById('score-percentage').textContent = `${percentage}%`;
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-wrong').textContent = wrongCount;
+            document.getElementById('stat-unanswered').textContent = unansweredCount;
+
+            // Pesan apresiasi dinamis
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+            if (percentage === 100) {
+                titleEl.textContent = "مُمْتَازٌ جِدًّا! Nilai Sempurna!";
+                subEl.textContent = "Luar biasa! Kamu berhasil menjawab seluruh soal dengan tepat.";
+            } else if (percentage >= 80) {
+                titleEl.textContent = "جَيِّدٌ جِدًّا! Hasil Sangat Baik!";
+                subEl.textContent = "Pemahamanmu sudah sangat bagus, tinggal perbaiki sedikit kekeliruan di bawah.";
+            } else if (percentage >= 60) {
+                titleEl.textContent = "جَيِّدٌ! Cukup Baik!";
+                subEl.textContent = "Terus berlatih! Pelajari rangkuman jawaban salah di bawah ini agar makin paham.";
+            } else {
+                titleEl.textContent = "Tetap Semangat Belajar!";
+                subEl.textContent = "Jangan menyerah! Tinjau kembali kunci jawaban di bawah lalu coba ulangi kuisnya.";
+            }
+
+            // Atur tombol "Ulangi Hanya Soal yang Salah"
+            const btnRetryWrong = document.getElementById('btn-retry-wrong');
+            if (mistakes.length === 0) {
+                btnRetryWrong.classList.add('hidden');
+            } else {
+                btnRetryWrong.classList.remove('hidden');
+            }
+
+            renderMistakesList(mistakes);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderMistakesList(mistakes) {
+            const container = document.getElementById('mistakes-list');
+            const badge = document.getElementById('mistake-count-badge');
+            container.innerHTML = '';
+
+            if (mistakes.length === 0) {
+                badge.className = "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs";
+                badge.textContent = "0 Kesalahan (Sempurna)";
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-emerald-50/70 rounded-2xl border border-emerald-200">
+                        <div class="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto mb-4 text-3xl shadow-md">
+                            🏆
+                        </div>
+                        <h4 class="text-xl font-extrabold text-emerald-950 mb-1">Tidak Ada Jawaban yang Salah!</h4>
+                        <p class="text-sm text-emerald-700 max-w-md mx-auto">
+                            Barakallahu fiik! Kamu menjawab semua pertanyaan dengan benar tanpa satu pun kesalahan.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            badge.className = "px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs";
+            badge.textContent = `${mistakes.length} Soal Perlu Diperbaiki`;
+
+            mistakes.forEach((item) => {
+                const q = item.question;
+                const chapterInfo = CHAPTERS[q.chapter];
+                const userAns = item.userAnswer;
+
+                const userAnswerHTML = userAns
+                    ? `
+                        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-2 text-rose-700 text-xs font-bold shrink-0 mt-1">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                                <span>Jawabanmu:</span>
+                            </div>
+                            <div class="arabic-text text-lg sm:text-xl font-bold text-rose-900 text-right">
+                                ${userAns}. ${q.options[userAns]}
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 text-amber-800 text-xs font-bold">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Jawabanmu:</span>
+                            </div>
+                            <span class="text-xs sm:text-sm font-bold text-amber-800 italic">Tidak dijawab (Kosong)</span>
+                        </div>
+                    `;
+
+                const card = document.createElement('div');
+                card.className = "p-5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white transition shadow-xs";
+                card.innerHTML = `
+                    <!-- Header Kartu Kesalahan -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">
+                            Soal No. ${item.slideNumber} (Bank Soal #${q.id})
+                        </span>
+                        <span class="arabic-text text-sm font-bold text-emerald-800 bg-emerald-100/80 px-3 py-0.5 rounded-lg">
+                            ${chapterInfo.ar}
+                        </span>
+                    </div>
+
+                    <!-- Pertanyaan Arab -->
+                    <div class="p-4 rounded-xl bg-white border border-slate-200/80 mb-3.5">
+                        <p class="arabic-text text-xl sm:text-2xl font-bold text-slate-900 text-right">
+                            ${q.question}
+                        </p>
+                    </div>
+
+                    <!-- Perbandingan Jawaban Pengguna vs Kunci Jawaban Benar -->
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${userAnswerHTML}
+
+                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-2 text-emerald-800 text-xs font-bold shrink-0 mt-1">
+                                <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>Jawaban Benar:</span>
+                            </div>
+                            <div class="arabic-text text-lg sm:text-xl font-bold text-emerald-950 text-right">
+                                ${q.answer}. ${q.options[q.answer]}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==================== AKSI ULANGI KUIS ====================
+        function retryWrongQuestions() {
+            const wrongList = QUIZ_DATA.filter(q => state.wrongQuestionIds.includes(q.id));
+            if (wrongList.length > 0) {
+                startQuiz(wrongList);
+            }
+        }
+
+        function restartCurrentQuiz() {
+            startQuiz([...state.activeQuestions]);
+        }
+
+        function goToHome() {
+            state.isQuizActive = false;
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('flex');
+            document.getElementById('header-actions').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
